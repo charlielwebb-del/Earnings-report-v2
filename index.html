@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qnity Electronics — Q1 2026 Earnings Analysis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  /* ── SEARCH TOOLBAR ── */
+  .search-toolbar {
+    position: sticky; top: 0; z-index: 1000;
+    background: rgba(8, 10, 16, 0.97);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid #1e2535;
+    padding: 10px 40px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .search-toolbar-label { font-family: 'JetBrains Mono',monospace; font-size: 9px; letter-spacing: 0.14em; color: #5a6070; text-transform: uppercase; white-space: nowrap; flex-shrink: 0; }
+  .search-input-wrap { display: flex; align-items: center; background: #0f1219; border: 1px solid #2a3347; border-radius: 6px; overflow: hidden; flex: 1; max-width: 420px; transition: border-color 0.2s, box-shadow 0.2s; }
+  .search-input-wrap:focus-within { border-color: #a855f7; box-shadow: 0 0 0 3px rgba(168,85,247,0.12); }
+  .ticker-input { background: transparent; border: none; outline: none; color: #e8ecf4; font-family: 'JetBrains Mono',monospace; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 8px 14px; width: 120px; flex-shrink: 0; border-right: 1px solid #1e2535; }
+  .ticker-input::placeholder { color: #5a6070; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .company-input { background: transparent; border: none; outline: none; color: #8a94a8; font-family: 'Inter',sans-serif; font-size: 13px; padding: 8px 14px; flex: 1; }
+  .company-input::placeholder { color: #5a6070; }
+  .search-btn { background: #a855f7; border: none; cursor: pointer; color: #fff; font-family: 'JetBrains Mono',monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding: 10px 20px; white-space: nowrap; transition: background 0.15s; display: flex; align-items: center; gap: 6px; }
+  .search-btn:hover { background: #9333ea; }
+  .search-toolbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .quick-chip { font-family: 'JetBrains Mono',monospace; font-size: 10px; font-weight: 500; padding: 4px 10px; border-radius: 20px; cursor: pointer; background: #141820; color: #5a6070; border: 1px solid #1e2535; transition: all 0.15s; white-space: nowrap; }
+  .quick-chip:hover { border-color: #a855f7; color: #a855f7; background: rgba(168,85,247,0.1); }
+  .current-stock-badge { display: inline-flex; align-items: center; gap: 6px; background: #141820; border: 1px solid #2a3347; border-radius: 20px; padding: 4px 12px; font-family: 'JetBrains Mono',monospace; font-size: 10px; color: #8a94a8; }
+  .current-stock-badge strong { color: #a855f7; font-size: 11px; }
+  .modal-overlay { display: none; position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); align-items: center; justify-content: center; }
+  .modal-overlay.visible { display: flex; }
+  .modal-box { background: #141820; border: 1px solid #2a3347; border-radius: 12px; padding: 28px 32px; max-width: 520px; width: 90%; }
+  .modal-title { font-family: 'JetBrains Mono',monospace; font-size: 11px; letter-spacing: 0.14em; color: #a855f7; text-transform: uppercase; font-weight: 600; margin-bottom: 10px; }
+  .modal-desc { font-size: 13px; color: #8a94a8; line-height: 1.7; margin-bottom: 18px; }
+  .modal-prompt-box { background: #090b10; border: 1px solid #1e2535; border-radius: 6px; padding: 14px 16px; font-family: 'JetBrains Mono',monospace; font-size: 12px; color: #e8ecf4; line-height: 1.6; margin-bottom: 16px; user-select: all; cursor: text; }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-btn { font-family: 'JetBrains Mono',monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; padding: 9px 18px; border-radius: 6px; border: none; cursor: pointer; }
+  .modal-btn-primary { background: #a855f7; color: #fff; }
+  .modal-btn-primary:hover { background: #9333ea; }
+  .modal-btn-secondary { background: transparent; color: #8a94a8; border: 1px solid #2a3347; }
+  .modal-btn-secondary:hover { color: #e8ecf4; border-color: #8a94a8; }
+</style>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg-primary:    #08090f;
+    --bg-card:       #0e1018;
+    --bg-card2:      #12151e;
+    --bg-card3:      #161b26;
+    --border:        #1c2232;
+    --border-bright: #262f42;
+    --text-primary:  #eaeef8;
+    --text-secondary:#8892a8;
+    --text-dim:      #545e72;
+    --accent:        #a855f7;
+    --accent-glow:   rgba(168,85,247,0.15);
+    --green:         #22c55e;
+    --green-dim:     rgba(34,197,94,0.10);
+    --green-border:  rgba(34,197,94,0.28);
+    --red:           #ef4444;
+    --red-dim:       rgba(239,68,68,0.10);
+    --red-border:    rgba(239,68,68,0.28);
+    --yellow:        #f59e0b;
+    --yellow-dim:    rgba(245,158,11,0.10);
+    --teal:          #06b6d4;
+    --teal-dim:      rgba(6,182,212,0.10);
+    --blue:          #3b82f6;
+    --orange:        #f97316;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg-primary); color: var(--text-primary); font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+
+  /* HEADER */
+  .header { background: linear-gradient(135deg, #0b0d18 0%, #0f1225 50%, #090c15 100%); border-bottom: 1px solid var(--border-bright); padding: 36px 40px 32px; position: relative; overflow: hidden; }
+  .header::before { content:''; position:absolute; inset:0; background: radial-gradient(ellipse 55% 80% at 85% 50%, rgba(168,85,247,0.07) 0%, transparent 65%); pointer-events:none; }
+  .header-meta { display:flex; align-items:center; gap:10px; font-family:var(--mono); font-size:10px; letter-spacing:0.12em; color:var(--text-dim); text-transform:uppercase; margin-bottom:14px; }
+  .header-meta .dot { width:6px; height:6px; border-radius:50%; background:var(--accent); }
+  .header h1 { font-family:var(--sans); font-size:26px; font-weight:700; color:var(--text-primary); letter-spacing:-0.3px; margin-bottom:6px; }
+  .header h1 span { color:var(--accent); }
+  .header-sub { font-family:var(--mono); font-size:11px; color:var(--text-secondary); letter-spacing:0.05em; margin-bottom:28px; }
+
+  /* VERDICT */
+  .verdict-banner { background:var(--bg-card2); border:1px solid var(--border-bright); border-left:3px solid var(--green); border-radius:8px; padding:18px 22px; display:grid; grid-template-columns:auto 1fr auto; gap:20px; align-items:center; }
+  .verdict-label { font-family:var(--mono); font-size:9px; letter-spacing:0.15em; color:var(--green); text-transform:uppercase; font-weight:600; writing-mode:vertical-lr; transform:rotate(180deg); }
+  .verdict-text { font-size:14px; color:var(--text-primary); line-height:1.7; }
+  .verdict-text strong { color:var(--green); }
+  .verdict-pills { display:flex; flex-direction:column; gap:6px; }
+  .pill { font-family:var(--mono); font-size:10px; font-weight:600; padding:4px 10px; border-radius:4px; letter-spacing:0.08em; white-space:nowrap; }
+  .pill-green  { background:var(--green-dim); color:var(--green);  border:1px solid var(--green-border); }
+  .pill-red    { background:var(--red-dim);   color:var(--red);    border:1px solid var(--red-border); }
+  .pill-yellow { background:var(--yellow-dim);color:var(--yellow); border:1px solid rgba(245,158,11,0.3); }
+  .pill-purple { background:rgba(168,85,247,0.10); color:var(--accent); border:1px solid rgba(168,85,247,0.3); }
+
+  /* LAYOUT */
+  .container { max-width:1280px; margin:0 auto; padding:0 40px 60px; }
+  .section { margin-top:40px; }
+  .section-title { font-family:var(--mono); font-size:10px; letter-spacing:0.18em; color:var(--text-dim); text-transform:uppercase; font-weight:500; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+  .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  /* KPI CARDS */
+  .kpi-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; }
+  .kpi-card { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:18px 16px; transition:border-color 0.2s; }
+  .kpi-card:hover { border-color:var(--border-bright); }
+  .kpi-label { font-family:var(--mono); font-size:9px; letter-spacing:0.12em; color:var(--text-dim); text-transform:uppercase; margin-bottom:10px; }
+  .kpi-value { font-family:var(--mono); font-size:22px; font-weight:700; color:var(--text-primary); line-height:1.1; margin-bottom:6px; }
+  .kpi-value.green  { color:var(--green); }
+  .kpi-value.red    { color:var(--red); }
+  .kpi-value.teal   { color:var(--teal); }
+  .kpi-value.yellow { color:var(--yellow); }
+  .kpi-value.purple { color:var(--accent); }
+  .kpi-change { font-family:var(--mono); font-size:11px; font-weight:500; }
+  .kpi-change.up   { color:var(--green); }
+  .kpi-change.down { color:var(--red); }
+  .kpi-sub { font-size:11px; color:var(--text-dim); margin-top:2px; }
+
+  /* CHART GRIDS */
+  .chart-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .chart-grid-4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:16px; }
+
+  .chart-card { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:20px; }
+  .chart-title { font-family:var(--mono); font-size:10px; letter-spacing:0.1em; color:var(--text-secondary); text-transform:uppercase; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; }
+  .chart-badge { font-size:10px; font-weight:600; padding:2px 8px; border-radius:3px; font-family:var(--mono); letter-spacing:0.06em; }
+  .badge-beat  { background:var(--green-dim); color:var(--green); border:1px solid var(--green-border); }
+  .badge-miss  { background:var(--red-dim);   color:var(--red);   border:1px solid var(--red-border); }
+  .badge-match { background:var(--yellow-dim);color:var(--yellow);border:1px solid rgba(245,158,11,0.3); }
+  canvas { max-height:180px; }
+
+  /* TABLE */
+  .data-table { width:100%; border-collapse:collapse; }
+  .data-table th { font-family:var(--mono); font-size:9px; letter-spacing:0.12em; color:var(--text-dim); text-transform:uppercase; text-align:left; padding:8px 12px; border-bottom:1px solid var(--border); background:var(--bg-card2); }
+  .data-table td { font-family:var(--mono); font-size:12px; color:var(--text-primary); padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  .data-table tr:last-child td { border-bottom:none; }
+  .data-table tr:hover td { background:var(--bg-card3); }
+  .td-green  { color:var(--green)  !important; font-weight:600; }
+  .td-red    { color:var(--red)    !important; font-weight:600; }
+  .td-yellow { color:var(--yellow) !important; }
+  .td-dim    { color:var(--text-dim) !important; }
+  .td-purple { color:var(--accent) !important; }
+
+  /* SEGMENT BARS */
+  .seg-bar-wrap { margin-bottom:14px; }
+  .seg-bar-label { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:5px; }
+  .seg-bar-name  { font-family:var(--mono); font-size:11px; color:var(--text-primary); }
+  .seg-bar-val   { font-family:var(--mono); font-size:11px; color:var(--text-secondary); }
+  .seg-bar-track { height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .seg-bar-fill  { height:100%; border-radius:3px; }
+
+  /* MIX CARDS */
+  .mix-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .mix-card { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:20px; text-align:center; }
+  .mix-pct  { font-family:var(--mono); font-size:32px; font-weight:700; line-height:1; margin-bottom:8px; }
+  .mix-label{ font-family:var(--mono); font-size:9px; letter-spacing:0.12em; color:var(--text-dim); text-transform:uppercase; margin-bottom:6px; }
+  .mix-desc { font-size:12px; color:var(--text-secondary); line-height:1.5; }
+  .mix-bar  { height:2px; border-radius:1px; margin:14px 0 0; }
+
+  /* TWO COL */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+  /* SIGNALS */
+  .signal-list { display:flex; flex-direction:column; gap:10px; }
+  .signal-item { background:var(--bg-card); border:1px solid var(--border); border-left:3px solid var(--green); border-radius:6px; padding:14px 16px; display:flex; gap:12px; align-items:flex-start; }
+  .signal-icon  { font-size:16px; flex-shrink:0; margin-top:2px; }
+  .signal-title { font-family:var(--mono); font-size:11px; font-weight:600; color:var(--green); margin-bottom:3px; }
+  .signal-desc  { font-size:12px; color:var(--text-secondary); line-height:1.5; }
+
+  /* GUIDANCE */
+  .guidance-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  .guidance-card { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:18px; }
+  .guidance-seg { font-family:var(--mono); font-size:9px; letter-spacing:0.14em; color:var(--teal); text-transform:uppercase; margin-bottom:12px; font-weight:600; }
+  .guidance-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border); }
+  .guidance-row:last-child { border-bottom:none; }
+  .guidance-key { font-family:var(--mono); font-size:10px; color:var(--text-dim); letter-spacing:0.06em; }
+  .guidance-val { font-family:var(--mono); font-size:12px; font-weight:600; color:var(--text-primary); }
+  .guidance-upgrade { font-family:var(--mono); font-size:9px; color:var(--green); margin-left:6px; background:var(--green-dim); border:1px solid var(--green-border); padding:1px 5px; border-radius:3px; }
+
+  /* RISKS / CATALYSTS */
+  .rc-card { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:20px; }
+  .rc-title { font-family:var(--mono); font-size:10px; letter-spacing:0.14em; text-transform:uppercase; font-weight:600; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+  .rc-title.risk { color:var(--red); }
+  .rc-title.catalyst { color:var(--green); }
+  .rc-item { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); align-items:flex-start; }
+  .rc-item:last-child { border-bottom:none; padding-bottom:0; }
+  .rc-num { font-family:var(--mono); font-size:9px; font-weight:700; padding:2px 5px; border-radius:3px; flex-shrink:0; margin-top:1px; }
+  .rc-num.risk     { background:var(--red-dim);   color:var(--red);   border:1px solid var(--red-border); }
+  .rc-num.catalyst { background:var(--green-dim); color:var(--green); border:1px solid var(--green-border); }
+  .rc-text { font-size:12px; color:var(--text-secondary); line-height:1.5; }
+  .rc-text strong { color:var(--text-primary); }
+
+  /* RATING */
+  .rating-wrap { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:28px 32px; }
+  .rating-header { display:grid; grid-template-columns:1fr auto; gap:20px; margin-bottom:24px; align-items:start; }
+  .rating-verdict { font-size:20px; font-weight:700; color:var(--text-primary); line-height:1.4; margin-bottom:8px; }
+  .rating-summary { font-size:13px; color:var(--text-secondary); line-height:1.7; max-width:700px; }
+  .rating-score-box { text-align:center; flex-shrink:0; background:var(--bg-card2); border:1px solid var(--border-bright); border-radius:10px; padding:20px 28px; }
+  .rating-score { font-family:var(--mono); font-size:52px; font-weight:700; color:var(--green); line-height:1; }
+  .rating-score-label { font-family:var(--mono); font-size:9px; letter-spacing:0.12em; color:var(--text-dim); text-transform:uppercase; margin-top:4px; }
+  .rating-scale { display:flex; align-items:center; background:var(--bg-card2); border:1px solid var(--border); border-radius:6px; overflow:hidden; height:36px; margin-bottom:10px; }
+  .scale-seg { flex:1; height:100%; display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:10px; font-weight:600; border-right:1px solid var(--bg-card); position:relative; }
+  .scale-seg:last-child { border-right:none; }
+  .scale-seg.active::after { content:'▼'; position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); font-size:10px; color:var(--green); }
+  .scale-labels { display:flex; justify-content:space-between; font-family:var(--mono); font-size:9px; color:var(--text-dim); letter-spacing:0.06em; margin-top:22px; text-transform:uppercase; }
+
+  /* MISC */
+  .tag { font-family:var(--mono); font-size:9px; letter-spacing:0.1em; padding:2px 7px; border-radius:3px; font-weight:600; display:inline-block; }
+  .tag-green { background:var(--green-dim); color:var(--green); border:1px solid var(--green-border); }
+  .tag-red   { background:var(--red-dim);   color:var(--red);   border:1px solid var(--red-border); }
+
+  .highlight-bar { background:linear-gradient(135deg,rgba(168,85,247,0.07) 0%,rgba(6,182,212,0.07) 100%); border:1px solid rgba(168,85,247,0.18); border-radius:8px; padding:16px 20px; display:flex; gap:32px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
+  .hb-item { text-align:center; }
+  .hb-val   { font-family:var(--mono); font-size:22px; font-weight:700; color:var(--accent); }
+  .hb-label { font-family:var(--mono); font-size:9px; letter-spacing:0.1em; color:var(--text-dim); text-transform:uppercase; margin-top:2px; }
+
+  .footer { margin-top:50px; padding:20px 40px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+  .footer-left  { font-family:var(--mono); font-size:10px; color:var(--text-dim); letter-spacing:0.06em; }
+  .footer-right { font-family:var(--mono); font-size:10px; color:var(--text-dim); }
+</style>
+</head>
+<body>
+
+<!-- ══ SEARCH TOOLBAR ══ -->
+<div class="search-toolbar">
+  <span class="search-toolbar-label">Earnings Report</span>
+  <div class="search-input-wrap">
+    <input id="tickerInput" class="ticker-input" type="text" placeholder="TICKER" maxlength="10" autocomplete="off" spellcheck="false"/>
+    <input id="companyInput" class="company-input" type="text" placeholder="Company name (optional)" autocomplete="off"/>
+  </div>
+  <button class="search-btn" onclick="generateReport()">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    Generate Report
+  </button>
+  <div class="search-toolbar-right">
+    <span class="search-toolbar-label" style="margin-right:2px">Quick:</span>
+    <span class="quick-chip" onclick="fillTicker('NVDA','NVIDIA')">NVDA</span>
+    <span class="quick-chip" onclick="fillTicker('MSFT','Microsoft')">MSFT</span>
+    <span class="quick-chip" onclick="fillTicker('AAPL','Apple')">AAPL</span>
+    <span class="quick-chip" onclick="fillTicker('AMZN','Amazon')">AMZN</span>
+    <span class="quick-chip" onclick="fillTicker('TSLA','Tesla')">TSLA</span>
+    <div class="current-stock-badge">Viewing: <strong>Q · NYSE</strong></div>
+  </div>
+</div>
+
+<!-- ══ MODAL ══ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-title">📋 Generate Report in Cowork Chat</div>
+    <div class="modal-desc">Paste the prompt below into your Cowork / Claude chat window. Claude will research and build a fresh report automatically.</div>
+    <div class="modal-prompt-box" id="modalPromptText"></div>
+    <div class="modal-actions">
+      <button class="modal-btn modal-btn-primary" onclick="copyPrompt()">Copy Prompt</button>
+      <button class="modal-btn modal-btn-secondary" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HEADER ══ -->
+<div class="header">
+  <div class="container" style="padding-bottom:0">
+    <div class="header-meta">
+      <div class="dot"></div>
+      EARNINGS ANALYSIS &nbsp;·&nbsp; QNITY ELECTRONICS INC (NYSE: Q)
+      &nbsp;·&nbsp; Q1 2026 &nbsp;·&nbsp; REPORTED MAY 12, 2026
+      &nbsp;·&nbsp; SEMICONDUCTOR EQUIPMENT
+    </div>
+    <h1><span>Qnity Electronics</span> — Q1 2026 Earnings Deep Dive</h1>
+    <div class="header-sub">Period: January 1 – March 31, 2026 &nbsp;|&nbsp; Fiscal Year End: December 31 &nbsp;|&nbsp; Reporting Currency: USD &nbsp;|&nbsp; Sector: Semiconductors &amp; Equipment</div>
+
+    <div class="verdict-banner">
+      <div class="verdict-label" style="color:var(--green)">Verdict</div>
+      <div class="verdict-text">
+        <strong>STRONG BEAT — AI Upcycle in Full Swing.</strong> Qnity Electronics delivered its eighth consecutive quarter of profitable organic growth, with adjusted EPS of $1.08 crushing the $0.94 consensus by 14.9% and revenue of $1.315B beating estimates by ~4.7%. Both core segments — Semiconductor Technologies and Interconnect Solutions — posted double-digit organic growth. Management raised full-year guidance across every metric: revenue, EBITDA, EPS and free cash flow. The structural AI and HPC demand tailwind is clearly visible in the numbers. The one nuance: GAAP EPS of $0.72 missed $0.93 estimates, reflecting elevated amortisation charges and one-time items, and adjusted FCF fell sharply YoY — both warrant monitoring. Overall, this is the kind of beat that re-rates a stock.
+      </div>
+      <div class="verdict-pills">
+        <span class="pill pill-green">▲ ADJ. EPS +14.9%</span>
+        <span class="pill pill-green">▲ REVENUE BEAT</span>
+        <span class="pill pill-red">▼ GAAP EPS MISS</span>
+        <span class="pill pill-green">▲ GUIDANCE RAISED</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ══ KPIs ══ -->
+<div class="section">
+  <div class="section-title">Key Financial KPIs &nbsp;·&nbsp; Q1 2026</div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Revenue</div>
+      <div class="kpi-value green">$1.315B</div>
+      <div class="kpi-change up">+18.0% YoY organic +17%</div>
+      <div class="kpi-sub">vs $1.256B consensus est.</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Adj. EPS</div>
+      <div class="kpi-value green">$1.08</div>
+      <div class="kpi-change up">+14.9% vs $0.94 est.</div>
+      <div class="kpi-sub">GAAP EPS: $0.72 (missed $0.93)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Adj. Net Income</div>
+      <div class="kpi-value green">$226M</div>
+      <div class="kpi-change up">+33% YoY</div>
+      <div class="kpi-sub">GAAP net income: $162M (−19% YoY)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Gross Margin</div>
+      <div class="kpi-value purple">58.0%</div>
+      <div class="kpi-change up">Gross profit $618M (+16% YoY)</div>
+      <div class="kpi-sub">vs $531M in Q1 2025</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Cash Position</div>
+      <div class="kpi-value yellow">$128M</div>
+      <div class="kpi-change down">Net debt: −$1.72B</div>
+      <div class="kpi-sub">LT Debt $1.85B · D/E ratio 0.58×</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Adj. Free Cash Flow</div>
+      <div class="kpi-value red">$28M</div>
+      <div class="kpi-change down">−73% vs $103M Q1 2025</div>
+      <div class="kpi-sub">WC build-out from order surge</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px;">
+    <div class="kpi-card" style="padding:14px 16px">
+      <div class="kpi-label">Adj. EBITDA</div>
+      <div class="kpi-value" style="font-size:18px;">$411M</div>
+      <div class="kpi-sub">+22% YoY · margin 31.3% (+125bps)</div>
+    </div>
+    <div class="kpi-card" style="padding:14px 16px">
+      <div class="kpi-label">Semi Tech Revenue</div>
+      <div class="kpi-value green" style="font-size:18px;">$722M</div>
+      <div class="kpi-sub">+12% YoY · 55% of total</div>
+    </div>
+    <div class="kpi-card" style="padding:14px 16px">
+      <div class="kpi-label">Interconnect Revenue</div>
+      <div class="kpi-value purple" style="font-size:18px;">$593M</div>
+      <div class="kpi-sub">+22% organic · 45% of total</div>
+    </div>
+    <div class="kpi-card" style="padding:14px 16px">
+      <div class="kpi-label">FY2026 Rev. Guidance</div>
+      <div class="kpi-value green" style="font-size:18px;">$5.22B</div>
+      <div class="kpi-sub">Raised from prior · mid-point $5.30B</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ESTIMATES vs ACTUALS ══ -->
+<div class="section">
+  <div class="section-title">Estimates vs Actuals &nbsp;·&nbsp; Consensus Comparison</div>
+
+  <div class="highlight-bar">
+    <div class="hb-item"><div class="hb-val">+14.9%</div><div class="hb-label">Adj. EPS Upside</div></div>
+    <div class="hb-item"><div class="hb-val">+4.7%</div><div class="hb-label">Revenue Beat</div></div>
+    <div class="hb-item"><div class="hb-val">8th</div><div class="hb-label">Consec. Quarter of Growth</div></div>
+    <div class="hb-item"><div class="hb-val">9 Buys / 1 Hold</div><div class="hb-label">Analyst Ratings · 0 Sells</div></div>
+    <div class="hb-item" style="margin-left:auto"><span class="pill pill-green">📈 STOCK +4.0% TO $153.24</span></div>
+  </div>
+
+  <div class="chart-grid-4">
+    <div class="chart-card">
+      <div class="chart-title">Adj. EPS <span class="chart-badge badge-beat">BEAT +14.9%</span></div>
+      <canvas id="chartEPS"></canvas>
+      <div style="margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--text-dim)">
+        Actual: <span style="color:var(--green)">$1.08</span> &nbsp;|&nbsp; Est: <span style="color:var(--text-secondary)">$0.94</span><br>
+        <span style="color:var(--green);font-size:10px">Δ: +$0.14 (+14.9%)</span>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">GAAP EPS <span class="chart-badge badge-miss">MISS −22.6%</span></div>
+      <canvas id="chartGAAPEPS"></canvas>
+      <div style="margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--text-dim)">
+        Actual: <span style="color:var(--red)">$0.72</span> &nbsp;|&nbsp; Est: <span style="color:var(--text-secondary)">$0.93</span><br>
+        <span style="color:var(--red);font-size:10px">Δ: −$0.21 (−22.6%) · amortisation drag</span>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Revenue <span class="chart-badge badge-beat">BEAT +4.7%</span></div>
+      <canvas id="chartRev"></canvas>
+      <div style="margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--text-dim)">
+        Actual: <span style="color:var(--green)">$1.315B</span> &nbsp;|&nbsp; Est: <span style="color:var(--text-secondary)">$1.256B</span><br>
+        <span style="color:var(--green);font-size:10px">Δ: +$59M (+4.7%)</span>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Gross Margin <span class="chart-badge badge-beat">STRONG</span></div>
+      <canvas id="chartGM"></canvas>
+      <div style="margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--text-dim)">
+        Actual: <span style="color:var(--accent)">58.0%</span> &nbsp;|&nbsp; Prior yr: <span style="color:var(--text-secondary)">~56.8%</span><br>
+        <span style="color:var(--accent);font-size:10px">+120bps YoY · pricing power intact</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-top:16px">
+    <div class="chart-title">Full Estimates vs Actuals Summary</div>
+    <table class="data-table">
+      <thead>
+        <tr><th>Metric</th><th>Actual</th><th>Estimate / Consensus</th><th>Δ Absolute</th><th>Δ %</th><th>Result</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Adjusted EPS</td>
+          <td class="td-green">$1.08</td>
+          <td class="td-dim">$0.94</td>
+          <td class="td-green">+$0.14</td>
+          <td class="td-green">+14.9%</td>
+          <td><span class="tag tag-green">STRONG BEAT</span></td>
+        </tr>
+        <tr>
+          <td>GAAP EPS</td>
+          <td class="td-red">$0.72</td>
+          <td class="td-dim">$0.93</td>
+          <td class="td-red">−$0.21</td>
+          <td class="td-red">−22.6%</td>
+          <td><span class="tag tag-red">MISS</span></td>
+        </tr>
+        <tr>
+          <td>Revenue</td>
+          <td class="td-green">$1.315B</td>
+          <td class="td-dim">$1.256B</td>
+          <td class="td-green">+$59M</td>
+          <td class="td-green">+4.7%</td>
+          <td><span class="tag tag-green">BEAT</span></td>
+        </tr>
+        <tr>
+          <td>Adj. Net Income</td>
+          <td class="td-green">$226M</td>
+          <td class="td-dim">—</td>
+          <td class="td-green">+33% YoY</td>
+          <td class="td-green">+33%</td>
+          <td><span class="tag tag-green">BEAT</span></td>
+        </tr>
+        <tr>
+          <td>Gross Margin</td>
+          <td class="td-purple">58.0%</td>
+          <td class="td-dim">~56–57% est.</td>
+          <td class="td-green">+~100–200bps</td>
+          <td class="td-green">Expansion</td>
+          <td><span class="tag tag-green">BEAT</span></td>
+        </tr>
+        <tr>
+          <td>Adj. EBITDA</td>
+          <td class="td-green">$411M (31.3%)</td>
+          <td class="td-dim">—</td>
+          <td class="td-green">+22% YoY</td>
+          <td class="td-green">+125bps margin</td>
+          <td><span class="tag tag-green">BEAT</span></td>
+        </tr>
+        <tr>
+          <td>Adj. Free Cash Flow</td>
+          <td class="td-red">$28M</td>
+          <td class="td-dim">~$103M (Q1 2025)</td>
+          <td class="td-red">−$75M</td>
+          <td class="td-red">−72.8%</td>
+          <td><span class="tag tag-red">WATCH</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══ SEGMENT PERFORMANCE ══ -->
+<div class="section">
+  <div class="section-title">Segment Performance &nbsp;·&nbsp; Revenue &amp; Margin Breakdown</div>
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Revenue by Segment (Q1 2026)</div>
+      <canvas id="chartSeg" style="max-height:220px"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Segment Scorecard</div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Segment</th><th>Revenue</th><th>YoY Growth</th><th>Key Driver</th><th>Trend</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>🔬 Semiconductor Technologies</td>
+            <td class="td-green">$722M</td>
+            <td class="td-green">+12%</td>
+            <td>3nm/2nm node transitions, fab utilisation</td>
+            <td><span class="tag tag-green">STRONG</span></td>
+          </tr>
+          <tr>
+            <td>🔗 Interconnect Solutions (ICS)</td>
+            <td class="td-purple">$593M</td>
+            <td class="td-green">+22% organic</td>
+            <td>Advanced Packaging, Thermal Mgmt, HBM</td>
+            <td><span class="tag tag-green">OUTPERFORM</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:18px">
+        <div class="seg-bar-wrap">
+          <div class="seg-bar-label">
+            <span class="seg-bar-name">Semiconductor Technologies</span>
+            <span class="seg-bar-val" style="color:var(--green)">$722M · 55%</span>
+          </div>
+          <div class="seg-bar-track"><div class="seg-bar-fill" style="width:55%;background:var(--green)"></div></div>
+        </div>
+        <div class="seg-bar-wrap">
+          <div class="seg-bar-label">
+            <span class="seg-bar-name">Interconnect Solutions</span>
+            <span class="seg-bar-val" style="color:var(--accent)">$593M · 45%</span>
+          </div>
+          <div class="seg-bar-track"><div class="seg-bar-fill" style="width:45%;background:var(--accent)"></div></div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;padding:12px;background:var(--bg-card2);border-radius:6px;border:1px solid var(--border)">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.1em;color:var(--accent);text-transform:uppercase;margin-bottom:6px">ICS OUTPERFORMANCE NOTE</div>
+        <div style="font-size:12px;color:var(--text-secondary);line-height:1.6">Interconnect Solutions' 22% organic growth materially outpaced Semiconductor Technologies, reflecting an inflection in AI data centre content — specifically CoWoS advanced packaging and liquid/air thermal management as GPU power density rises above 1kW per chip.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ REVENUE BY REGION ══ -->
+<div class="section">
+  <div class="section-title">Revenue by Region &nbsp;·&nbsp; Q1 2026</div>
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Regional Revenue Distribution</div>
+      <canvas id="chartRegion" style="max-height:220px"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Regional Breakdown &amp; Commentary</div>
+      <table class="data-table">
+        <thead><tr><th>Region</th><th>Revenue</th><th>Share</th><th>Commentary</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>🌏 Asia Pacific</td>
+            <td class="td-purple">$1,042M</td>
+            <td class="td-purple">79.2%</td>
+            <td>Dominant region; TSMC, Samsung, SK Hynix spend</td>
+          </tr>
+          <tr>
+            <td>🇺🇸 Americas</td>
+            <td class="td-green">$171M</td>
+            <td class="td-green">13.0%</td>
+            <td>Growing; Intel, Micron, Apple US program</td>
+          </tr>
+          <tr>
+            <td>🌍 Europe &amp; Other</td>
+            <td>~$102M</td>
+            <td class="td-dim">~7.8%</td>
+            <td>Smaller base; ASML supply chain exposure</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:14px;padding:12px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:6px">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.1em;color:var(--red);text-transform:uppercase;margin-bottom:6px">⚠ CONCENTRATION RISK</div>
+        <div style="font-size:12px;color:var(--text-secondary);line-height:1.6">Asia Pacific represents ~79% of total revenue, creating meaningful exposure to China export controls, Taiwan geopolitical risk, and potential US trade restrictions on semiconductor equipment. This is the single largest structural risk in the investment thesis.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CHANNEL / PRODUCT MIX ══ -->
+<div class="section">
+  <div class="section-title">Revenue Mix Breakdown &nbsp;·&nbsp; Business Composition</div>
+  <div class="mix-grid">
+    <div class="mix-card">
+      <div class="mix-label">New Equipment Sales</div>
+      <div class="mix-pct" style="color:var(--green)">~60%</div>
+      <div class="mix-desc">Leading-edge lithography, deposition, etch and metrology equipment direct to chipmakers (TSMC, Samsung, Intel, Micron). 3nm and early 2nm tooling driving this cycle.</div>
+      <div class="mix-bar" style="background:var(--green)"></div>
+    </div>
+    <div class="mix-card">
+      <div class="mix-label">Advanced Packaging &amp; Interconnect</div>
+      <div class="mix-pct" style="color:var(--accent)">~28%</div>
+      <div class="mix-desc">CoWoS, HBM stacking equipment, thermal management solutions and substrate interconnect. Fastest-growing category — AI GPU packaging demand is the primary catalyst.</div>
+      <div class="mix-bar" style="background:var(--accent)"></div>
+    </div>
+    <div class="mix-card">
+      <div class="mix-label">Services, Parts &amp; Software</div>
+      <div class="mix-pct" style="color:var(--teal)">~12%</div>
+      <div class="mix-desc">Recurring aftermarket — tool upgrades, spare parts, maintenance contracts and Omnivise-style process control software. High-margin, sticky revenue stream.</div>
+      <div class="mix-bar" style="background:var(--teal)"></div>
+    </div>
+  </div>
+  <div style="margin-top:10px;font-family:var(--mono);font-size:10px;color:var(--text-dim);text-align:center;letter-spacing:0.05em">
+    Note: Qnity reports two formal segments (Semiconductor Technologies + Interconnect Solutions). Above mix is analyst estimate based on disclosed segment and end-market data.
+  </div>
+</div>
+
+<!-- ══ GROWTH DRIVERS ══ -->
+<div class="section">
+  <div class="section-title">Growth Drivers &amp; Turnaround Signals</div>
+  <div class="chart-grid-2">
+    <div class="signal-list">
+      <div class="signal-item">
+        <div class="signal-icon">🤖</div>
+        <div>
+          <div class="signal-title">AI &amp; HPC Demand — Structural, Not Cyclical</div>
+          <div class="signal-desc">AI accelerator production (NVIDIA H200/B100, custom ASICs) is driving unprecedented demand for advanced packaging and leading-edge semiconductor equipment. Qnity's ICS segment grew 22% organically as chipmakers scramble to add CoWoS and HBM capacity. This is a multi-year capex cycle, not a one-quarter blip.</div>
+        </div>
+      </div>
+      <div class="signal-item">
+        <div class="signal-icon">📦</div>
+        <div>
+          <div class="signal-title">Advanced Packaging — Content Gains Accelerating</div>
+          <div class="signal-desc">As GPU power density pushes past 1kW/chip, thermal management is no longer an afterthought — it's a critical manufacturing step. Qnity is gaining content per wafer in both liquid cooling infrastructure and substrate-level thermal interfaces, expanding TAM well beyond traditional equipment categories.</div>
+        </div>
+      </div>
+      <div class="signal-item">
+        <div class="signal-icon">🏭</div>
+        <div>
+          <div class="signal-title">3nm Ramp &amp; Early 2nm Activity</div>
+          <div class="signal-desc">The Semiconductor Technologies segment is benefiting from TSMC's N3 volume ramp and early N2 tooling orders. Leading-edge node transitions are equipment-intensive events — each node requires new tool sets and higher equipment ASPs, driving both revenue and margin expansion via mix shift.</div>
+        </div>
+      </div>
+    </div>
+    <div class="signal-list">
+      <div class="signal-item" style="border-left-color:var(--accent)">
+        <div class="signal-icon">🍎</div>
+        <div>
+          <div class="signal-title" style="color:var(--accent)">Apple US Manufacturing Programme</div>
+          <div class="signal-desc">Qnity's inclusion in Apple's domestic manufacturing initiative validates its position in the US re-shoring narrative. As Apple works to qualify US fabs (TSMC Arizona, Intel Foundry), Qnity's tools are specified in the build-out. This creates a long-duration US revenue stream that diversifies away from the Asia Pacific concentration risk.</div>
+        </div>
+      </div>
+      <div class="signal-item" style="border-left-color:var(--teal)">
+        <div class="signal-icon">🟢</div>
+        <div>
+          <div class="signal-title" style="color:var(--teal)">NVIDIA Collaboration — AI Roadmap Alignment</div>
+          <div class="signal-desc">Strategic collaboration with NVIDIA on next-generation packaging and interconnect solutions aligns Qnity's product roadmap directly with the highest-growth segment in semiconductors. Being co-developed into NVIDIA's AI chip supply chain creates high switching costs and long-term revenue visibility.</div>
+        </div>
+      </div>
+      <div class="signal-item" style="border-left-color:var(--yellow)">
+        <div class="signal-icon">📈</div>
+        <div>
+          <div class="signal-title" style="color:var(--yellow)">8 Consecutive Quarters of Profitable Growth</div>
+          <div class="signal-desc">This is not a one-hit wonder. Eight straight quarters of organic growth and profitability improvement demonstrates that Qnity's operational model has escaped the volatility that plagued semiconductor equipment in 2022–23. Adj. EBITDA margins at 31.3% with 125bps expansion show structural improvement, not cyclical tailwinds alone.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FORWARD GUIDANCE ══ -->
+<div class="section">
+  <div class="section-title">Forward Guidance &nbsp;·&nbsp; FY2026 Updated Outlook (All Metrics Raised)</div>
+
+  <div class="chart-card" style="margin-bottom:16px;border-color:rgba(168,85,247,0.25)">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;text-align:center;">
+      <div style="padding:18px;border-right:1px solid var(--border)">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px">Revenue (FY2026)</div>
+        <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--green)">$5.22–5.38B</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-top:4px">Mid: $5.30B <span style="color:var(--green)">▲ RAISED</span></div>
+      </div>
+      <div style="padding:18px;border-right:1px solid var(--border)">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px">Adj. EBITDA</div>
+        <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--teal)">$1.535–1.625B</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-top:4px">Mid: $1.580B <span style="color:var(--green)">▲ RAISED</span></div>
+      </div>
+      <div style="padding:18px;border-right:1px solid var(--border)">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px">Adj. EPS (FY)</div>
+        <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--accent)">$3.80–4.14</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-top:4px">Mid: $3.97 <span style="color:var(--green)">▲ RAISED</span></div>
+      </div>
+      <div style="padding:18px">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px">Adj. Free Cash Flow</div>
+        <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--yellow)">Raised</div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-top:4px">Q1 FCF weakness expected to normalise <span style="color:var(--green)">▲</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="guidance-grid">
+    <div class="guidance-card">
+      <div class="guidance-seg">🔬 Semiconductor Technologies</div>
+      <div class="guidance-row"><span class="guidance-key">Growth Trajectory</span><span class="guidance-val">Mid-to-high teens % YoY</span></div>
+      <div class="guidance-row"><span class="guidance-key">Key Driver</span><span class="guidance-val">3nm volume ramp, early 2nm</span></div>
+      <div class="guidance-row"><span class="guidance-key">Fab Utilisation</span><span class="guidance-val">Improving — back above 90%</span></div>
+      <div class="guidance-row"><span class="guidance-key">H2 Risk</span><span class="guidance-val" style="color:var(--yellow)">Tougher comps from H2 2025</span></div>
+    </div>
+    <div class="guidance-card" style="border-color:rgba(168,85,247,0.2)">
+      <div class="guidance-seg">🔗 Interconnect Solutions</div>
+      <div class="guidance-row"><span class="guidance-key">Growth Trajectory</span><span class="guidance-val">+20%+ organic expected <span class="guidance-upgrade">▲ RAISED</span></span></div>
+      <div class="guidance-row"><span class="guidance-key">Key Driver</span><span class="guidance-val">AI packaging, HBM, thermal</span></div>
+      <div class="guidance-row"><span class="guidance-key">Content Gains</span><span class="guidance-val" style="color:var(--green)">Expanding per-chip dollar value</span></div>
+      <div class="guidance-row"><span class="guidance-key">Outlook</span><span class="guidance-val" style="color:var(--green)">Fastest-growing segment</span></div>
+    </div>
+    <div class="guidance-card">
+      <div class="guidance-seg">📊 Group Financial Targets</div>
+      <div class="guidance-row"><span class="guidance-key">Gross Margin</span><span class="guidance-val">~58–59% target range</span></div>
+      <div class="guidance-row"><span class="guidance-key">EBITDA Margin</span><span class="guidance-val">~29–31% for FY2026</span></div>
+      <div class="guidance-row"><span class="guidance-key">Capex</span><span class="guidance-val">Moderate; asset-light model</span></div>
+      <div class="guidance-row"><span class="guidance-key">Debt Target</span><span class="guidance-val" style="color:var(--yellow)">Gradual deleveraging</span></div>
+    </div>
+    <div class="guidance-card">
+      <div class="guidance-seg">🌍 Regional &amp; Macro Assumptions</div>
+      <div class="guidance-row"><span class="guidance-key">Asia Pacific</span><span class="guidance-val">Stable; TSMC capex intact</span></div>
+      <div class="guidance-row"><span class="guidance-key">US Exposure</span><span class="guidance-val" style="color:var(--green)">Growing via CHIPS Act</span></div>
+      <div class="guidance-row"><span class="guidance-key">China Risk</span><span class="guidance-val" style="color:var(--red)">Export controls a live risk</span></div>
+      <div class="guidance-row"><span class="guidance-key">FX Assumption</span><span class="guidance-val">USD-reported; hedged positions</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RISKS vs CATALYSTS ══ -->
+<div class="section">
+  <div class="section-title">Risks &amp; Catalysts</div>
+  <div class="two-col">
+    <div class="rc-card" style="border-top:2px solid var(--red)">
+      <div class="rc-title risk">⚠ Key Risks</div>
+      <div class="rc-item">
+        <span class="rc-num risk">R1</span>
+        <div class="rc-text"><strong>GAAP EPS vs Adjusted EPS Divergence.</strong> The $0.21 gap between GAAP ($0.72) and adjusted ($1.08) EPS is large and reflects elevated purchase-price amortisation and one-time charges. If these items persist or grow, reported profitability will continue to look weaker than the adjusted picture management promotes.</div>
+      </div>
+      <div class="rc-item">
+        <span class="rc-num risk">R2</span>
+        <div class="rc-text"><strong>Free Cash Flow Collapse in Q1.</strong> Adjusted FCF fell 73% YoY to just $28M — from $103M in Q1 2025. Management attributed this to working capital build-out to support the order surge, but a sustained FCF shortfall would be concerning for a heavily indebted company ($1.85B LT debt).</div>
+      </div>
+      <div class="rc-item">
+        <span class="rc-num risk">R3</span>
+        <div class="rc-text"><strong>Asia Pacific Concentration (79% of Revenue).</strong> Any escalation in US-China tech tensions, export control tightening, or Taiwan Strait instability would materially impair Qnity's revenue. The company's single-largest customer region is also its single-largest geopolitical risk.</div>
+      </div>
+      <div class="rc-item">
+        <span class="rc-num risk">R4</span>
+        <div class="rc-text"><strong>Semiconductor Equipment Cyclicality.</strong> Despite 8 quarters of growth, semiconductor equipment is notoriously cyclical. If chipmaker capex softens — due to AI spending rationalisation, inventory digestion, or macro slowdown — order deferrals can hit revenue rapidly given the lumpy nature of equipment deliveries.</div>
+      </div>
+      <div class="rc-item">
+        <span class="rc-num risk">R5</span>
+        <div class="rc-text"><strong>Leverage &amp; Net Debt Position.</strong> With $128M cash against $1.85B in long-term debt, net debt stands at −$1.72B (−$8.21/share). While the D/E ratio of 0.58× is manageable, rising rates or a revenue miss could pressure debt service coverage and limit strategic flexibility.</div>
+      </div>
+    </div>
+
+    <div class="rc-card" style="border-top:2px solid var(--green)">
+      <div class="rc-title catalyst">🚀 Key Catalysts</div>
+      <div class="rc-item">
+        <span class="rc-num catalyst">C1</span>
+        <div class="rc-text"><strong>AI Capex Super-Cycle — Multi-Year Runway.</strong> Hyperscalers (Microsoft, Google, Meta, Amazon) are committing $300B+ in combined 2026 data centre capex. Every new AI server requires advanced packaging, thermal management and leading-edge silicon — all of which flow through Qnity's product portfolio.</div>
+      </div>
+      <div class="rc-item">
+        <span class="rc-num catalyst">C2</span>
+        <div class="rc-text"><strong>2nm Node Ramp — Equipment Supercycle Ahead.</strong> TSMC and Samsung are in early 2nm tooling qualification. Each new leading-edge node is a step-change increase in equipment spending per wafer. Qnity's position in this qualification process could drive a multi-quarter revenue acceleration in H2 2026 and 2027.</div>
+      </div>
+      <div class="rc-item">
+        <span class="rc-num catalyst">C3</span>
+        <div class="rc-text"><strong>US Re-Shoring &amp; CHIPS Act.</strong> $52B in US CHIPS Act subsidies is translating into TSMC Arizona, Samsung Texas, and Intel Ohio fab builds. Qnity, included in Apple's US manufacturing programme, is well-positioned to supply these facilities — creating a durable, geopolitically safe revenue stream.</div>
+      </div>
+      <div class="rc-item">
+        <span class="rc-num catalyst">C4</span>
+        <div class="rc-text"><strong>ICS Margin Expansion Potential.</strong> Interconnect Solutions is growing faster than Semiconductor Technologies and likely carries higher incremental margins as scale benefits kick in. If ICS reaches 50%+ of revenue while sustaining 20%+ growth, it could drive meaningful group margin re-rating toward 33–35% EBITDA.</div>
+      </div>
+      <div class="rc-item">
+        <span class="rc-num catalyst">C5</span>
+        <div class="rc-text"><strong>FCF Recovery &amp; Deleveraging Story.</strong> Q1 FCF weakness is attributed to working capital timing. If FCF normalises in Q2–Q4 as guided, net debt reduction could become a meaningful part of the equity story — particularly if the company initiates buybacks or accelerates debt repayment, compressing the valuation discount from leverage.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ INVESTMENT ASSESSMENT ══ -->
+<div class="section">
+  <div class="section-title">Bottom-Line Investment Assessment</div>
+  <div class="rating-wrap">
+    <div class="rating-header">
+      <div>
+        <div class="rating-verdict">High-Conviction AI Infrastructure Play — Buy the Dip Framework</div>
+        <div class="rating-summary">
+          Qnity Electronics is executing at a high level in the middle of one of the most significant semiconductor capex cycles in history. The Q1 2026 results — an 18% revenue jump, 14.9% adjusted EPS beat, and guidance raised across every metric — validate the thesis that AI infrastructure demand is durable and that Qnity has pricing power and share-of-wallet expansion within its customer base. The GAAP EPS miss and FCF collapse are real but explainable, and neither undermines the structural story. The 79% Asia Pacific revenue concentration is the key risk that keeps this from a higher rating. <strong style="color:var(--green)">For growth-oriented investors: this is a core holding in the AI infrastructure basket. For value investors: wait for confirmation that FCF recovers in Q2 before adding aggressively.</strong> 9 analyst buy ratings with zero sells reflects the conviction level among institutional coverage.
+        </div>
+      </div>
+      <div class="rating-score-box">
+        <div class="rating-score">7.8</div>
+        <div class="rating-score-label">/ 10 Rating</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--green);letter-spacing:0.08em;margin-top:6px;text-transform:uppercase">Buy / Accumulate</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:8px;font-family:var(--mono);font-size:9px;letter-spacing:0.1em;color:var(--text-dim);text-transform:uppercase">Investment Rating Scale</div>
+    <div class="rating-scale">
+      <div class="scale-seg" style="background:rgba(239,68,68,0.3);color:var(--red)">1<br><span style="font-size:8px">SELL</span></div>
+      <div class="scale-seg" style="background:rgba(239,68,68,0.2);color:var(--red)">2</div>
+      <div class="scale-seg" style="background:rgba(239,68,68,0.12);color:var(--red)">3</div>
+      <div class="scale-seg" style="background:rgba(245,158,11,0.1);color:var(--yellow)">4<br><span style="font-size:8px">HOLD</span></div>
+      <div class="scale-seg" style="background:rgba(245,158,11,0.15);color:var(--yellow)">5</div>
+      <div class="scale-seg" style="background:rgba(245,158,11,0.2);color:var(--yellow)">6</div>
+      <div class="scale-seg" style="background:rgba(34,197,94,0.2);color:var(--green)">7<br><span style="font-size:8px">BUY</span></div>
+      <div class="scale-seg active" style="background:rgba(34,197,94,0.3);color:var(--green);border:1px solid var(--green)">8<br><span style="font-size:8px">▶ NOW</span></div>
+      <div class="scale-seg" style="background:rgba(34,197,94,0.25);color:var(--green)">9</div>
+      <div class="scale-seg" style="background:rgba(34,197,94,0.3);color:var(--green)">10<br><span style="font-size:8px">STRONG</span></div>
+    </div>
+    <div class="scale-labels">
+      <span>Strong Sell</span><span>Underperform</span><span>Hold</span><span>Accumulate</span><span>Strong Buy</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px">
+      <div style="background:var(--bg-card2);border:1px solid var(--border);border-radius:6px;padding:14px">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.1em;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px">Bull Case Target</div>
+        <div style="font-family:var(--mono);font-size:18px;font-weight:700;color:var(--green)">$190–210</div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-top:4px">2nm ramp accelerates, ICS margins expand to 35%+, FCF recovery, US share doubles. FY guidance hit at top end.</div>
+      </div>
+      <div style="background:var(--bg-card2);border:1px solid var(--border);border-radius:6px;padding:14px">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.1em;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px">Base Case Target</div>
+        <div style="font-family:var(--mono);font-size:18px;font-weight:700;color:var(--yellow)">$165–180</div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-top:4px">Guidance met at midpoint, FCF normalises in Q2–Q3, AI capex steady. Gradual deleverage story builds.</div>
+      </div>
+      <div style="background:var(--bg-card2);border:1px solid var(--border);border-radius:6px;padding:14px">
+        <div style="font-family:var(--mono);font-size:9px;letter-spacing:0.1em;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px">Bear Case Target</div>
+        <div style="font-family:var(--mono);font-size:18px;font-weight:700;color:var(--red)">$110–130</div>
+        <div style="font-size:11px;color:var(--text-secondary);margin-top:4px">China export controls tighten, AI capex cools, FCF stays depressed, GAAP/adj. gap widens. Multiple compression.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;padding:14px;background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.2);border-radius:6px;font-size:12px;color:var(--text-secondary);line-height:1.7">
+      <strong style="color:var(--accent)">Key Watch Points for Q2 2026:</strong>
+      FCF recovery — did the Q1 working capital drag reverse? · ICS organic growth rate sustaining above 20%? ·
+      China revenue disclosure and any export control commentary · GAAP vs adjusted EPS gap narrowing ·
+      2nm customer qualification news · NVIDIA collaboration deliverable milestones · Any guidance revision at next earnings (Aug 2026).
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<!-- ══ FOOTER ══ -->
+<div class="footer">
+  <div class="footer-left">QNITY ELECTRONICS INC (NYSE: Q) &nbsp;·&nbsp; Q1 2026 EARNINGS REPORT &nbsp;·&nbsp; DATA AS OF MAY 12, 2026 &nbsp;·&nbsp; GENERATED: MAY 22, 2026</div>
+  <div class="footer-right">Sources: SEC 10-Q · AlphaStreet · Investing.com · GF Score · TradingView &nbsp;·&nbsp; <span style="color:var(--red)">NOT FINANCIAL ADVICE</span></div>
+</div>
+
+<!-- ══ CHARTS ══ -->
+<script>
+Chart.defaults.color = '#8892a8';
+Chart.defaults.font.family = "'JetBrains Mono','Courier New',monospace";
+Chart.defaults.font.size = 11;
+
+const G = { color: '#1c2232', drawBorder: false };
+
+const BEAT  = 'rgba(34,197,94,0.82)';
+const MISS  = 'rgba(239,68,68,0.82)';
+const EST   = 'rgba(90,96,114,0.5)';
+const PUR   = 'rgba(168,85,247,0.82)';
+const TEAL  = 'rgba(6,182,212,0.82)';
+const YEL   = 'rgba(245,158,11,0.82)';
+
+// Adj EPS
+new Chart(document.getElementById('chartEPS'), {
+  type:'bar', data:{ labels:['Actual','Estimate'],
+    datasets:[{ data:[1.08,0.94], backgroundColor:[BEAT,EST], borderRadius:3, borderSkipped:false }]},
+  options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}},
+    scales:{ x:{grid:G,ticks:{color:'#5a6070'}}, y:{grid:G,ticks:{color:'#5a6070'},min:0.7} }}
+});
+
+// GAAP EPS
+new Chart(document.getElementById('chartGAAPEPS'), {
+  type:'bar', data:{ labels:['Actual','Estimate'],
+    datasets:[{ data:[0.72,0.93], backgroundColor:[MISS,EST], borderRadius:3, borderSkipped:false }]},
+  options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}},
+    scales:{ x:{grid:G,ticks:{color:'#5a6070'}}, y:{grid:G,ticks:{color:'#5a6070'},min:0.5} }}
+});
+
+// Revenue
+new Chart(document.getElementById('chartRev'), {
+  type:'bar', data:{ labels:['Actual','Estimate'],
+    datasets:[{ data:[1.315,1.256], backgroundColor:[BEAT,EST], borderRadius:3, borderSkipped:false }]},
+  options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}},
+    scales:{ x:{grid:G,ticks:{color:'#5a6070'}}, y:{grid:G,ticks:{color:'#5a6070'},min:1.1,
+      title:{display:true,text:'$B',color:'#5a6070'} } }}
+});
+
+// Gross Margin
+new Chart(document.getElementById('chartGM'), {
+  type:'bar', data:{ labels:['Q1 2026','Q1 2025'],
+    datasets:[{ data:[58.0,56.8], backgroundColor:[PUR,EST], borderRadius:3, borderSkipped:false }]},
+  options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}},
+    scales:{ x:{grid:G,ticks:{color:'#5a6070'}}, y:{grid:G,ticks:{color:'#5a6070'},min:54,
+      title:{display:true,text:'%',color:'#5a6070'} } }}
+});
+
+// Segment Revenue (horizontal)
+new Chart(document.getElementById('chartSeg'), {
+  type:'bar',
+  data:{ labels:['Semiconductor Technologies','Interconnect Solutions (ICS)'],
+    datasets:[{ label:'Revenue ($M)',
+      data:[722,593],
+      backgroundColor:['rgba(34,197,94,0.7)','rgba(168,85,247,0.7)'],
+      borderRadius:4, borderSkipped:false }]},
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{ x:{grid:G,ticks:{color:'#5a6070'},title:{display:true,text:'$ Millions',color:'#5a6070'}},
+             y:{grid:{display:false},ticks:{color:'#8892a8'}} }}
+});
+
+// Regional (horizontal)
+new Chart(document.getElementById('chartRegion'), {
+  type:'bar',
+  data:{ labels:['Asia Pacific','Americas','Europe & Other'],
+    datasets:[{ label:'Revenue ($M)',
+      data:[1042,171,102],
+      backgroundColor:['rgba(168,85,247,0.75)','rgba(34,197,94,0.75)','rgba(6,182,212,0.65)'],
+      borderRadius:4, borderSkipped:false }]},
+  options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{ x:{grid:G,ticks:{color:'#5a6070'},title:{display:true,text:'$ Millions',color:'#5a6070'}},
+             y:{grid:{display:false},ticks:{color:'#8892a8'}} }}
+});
+</script>
+
+<!-- ══ TOOLBAR LOGIC ══ -->
+<script>
+function fillTicker(t,c){ document.getElementById('tickerInput').value=t; document.getElementById('companyInput').value=c; }
+function buildPrompt(t,c){ const n=c?`${c} (${t})`:t; return `Analyse the latest earnings release for ${n}. Build me a dark-themed HTML report with the same format as the Siemens Energy report — including: a summary verdict at the top, key financial KPIs (revenue, EPS, net income, gross margin, cash position, inventory), estimates vs actuals comparison with bar chart graphs for EPS, revenue, gross margin, and regional breakdowns, channel mix breakdown, revenue by region with horizontal bar charts, turnaround signals or growth drivers, forward guidance, risks and catalysts side by side, and a bottom-line investment assessment with a rating scale. Use clean professional styling, dark background, monospace fonts for data, and colour-code beats in green and misses in red.`; }
+function generateReport(){
+  const t=document.getElementById('tickerInput').value.trim().toUpperCase();
+  const c=document.getElementById('companyInput').value.trim();
+  if(!t){ document.getElementById('tickerInput').focus(); return; }
+  const p=buildPrompt(t,c);
+  if(typeof sendPrompt==='function'){ sendPrompt(p); return; }
+  if(window.cowork&&typeof window.cowork.sendPrompt==='function'){ window.cowork.sendPrompt(p); return; }
+  showModal(p);
+}
+function showModal(p){ document.getElementById('modalPromptText').textContent=p; document.getElementById('modalOverlay').classList.add('visible'); }
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('visible'); }
+function copyPrompt(){ navigator.clipboard.writeText(document.getElementById('modalPromptText').textContent).then(()=>{ const b=document.querySelector('.modal-btn-primary'); b.textContent='✓ Copied!'; b.style.background='#22c55e'; setTimeout(()=>{ b.textContent='Copy Prompt'; b.style.background=''; },2000); }); }
+document.getElementById('modalOverlay').addEventListener('click',function(e){ if(e.target===this)closeModal(); });
+document.getElementById('tickerInput').addEventListener('keydown',e=>{ if(e.key==='Enter')generateReport(); });
+document.getElementById('companyInput').addEventListener('keydown',e=>{ if(e.key==='Enter')generateReport(); });
+</script>
+</body>
+</html>
